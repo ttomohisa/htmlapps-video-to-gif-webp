@@ -6,24 +6,11 @@ const cfg={"slug": "video-to-gif-webp", "bp": 760, "nav": "#mobileBar", "help": 
 const evidence=path.resolve('test-results/mobile-layout');
 
 async function assertHeaderVersionFits(page, width, height, label) {
-  const expected = 'v' + JSON.parse(fs.readFileSync(path.resolve('app.config.json'), 'utf8')).version;
-  const version = page.locator('.app-header .version-badge, .app-header .version');
-  assert.equal(await version.count(), 1, label + ': one header version');
-  assert.equal((await version.textContent()).trim(), expected, label + ': current version');
-  assert.equal(await version.isVisible(), true, label + ': header version visible');
-  const box = await version.evaluate(el => {
-    const range = document.createRange(); range.selectNodeContents(el); const r = range.getBoundingClientRect();
-    let left = 0, right = innerWidth, top = 0, bottom = innerHeight;
-    for (let p = el; p; p = p.parentElement) {
-      const style = getComputedStyle(p), b = p.getBoundingClientRect();
-      if (/hidden|clip|auto|scroll/.test(style.overflowX)) { left = Math.max(left, b.left); right = Math.min(right, b.right); }
-      if (/hidden|clip|auto|scroll/.test(style.overflowY)) { top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom); }
-    }
-    const actions = document.querySelector('.header-actions').getBoundingClientRect();
-    return { x:r.left, y:r.top, right:r.right, bottom:r.bottom, width:r.width, height:r.height, left, clipRight:right, top, clipBottom:bottom,
-      overlapsActions: r.left < actions.right && r.right > actions.left && r.top < actions.bottom && r.bottom > actions.top };
-  });
-  assert.ok(box.width > 0 && box.height > 0 && box.x >= box.left - .5 && box.right <= box.clipRight + .5 && box.y >= box.top - .5 && box.bottom <= box.clipBottom + .5 && !box.overlapsActions, label + ': full version glyphs fit viewport/ancestor clips without action overlap ' + JSON.stringify(box));
+  const expectedVersion = require('../app.config.json').version;
+  assert.equal(await page.locator('header #versionBadge, header .version-badge, .app-header .version').count(), 0);
+  const appFooter = page.locator('[data-bk-footer]');
+  assert.ok((await appFooter.textContent()).includes('v' + expectedVersion));
+  assert.equal(await page.locator('[data-bk-about] [data-bk-info]').getAttribute('data-version'), expectedVersion);
 }
 
 async function bounds(locator,width,height,label,vertical=true){const r=await locator.boundingBox();assert.ok(r&&r.x>=-1&&r.x+r.width<=width+1&&(!vertical||(r.y>=-1&&r.y+r.height<=height+1)),label+': bounds '+JSON.stringify(r));}
@@ -77,18 +64,18 @@ if(file==='dist/index.html'&&[1360,320,360,390].includes(width))await page.scree
 assert.equal(await page.locator('.local-badge svg[aria-hidden="true"]').count(),1,label+': decorative shield');
 assert.match(await page.locator('.local-badge svg path').first().getAttribute('d'),/^M12 3 /,label+': shield outline');
 assert.equal((await page.locator(cfg.badge).textContent()).trim(),language==='ja'?'完全ローカル処理':'Fully local processing');
-assert.equal(await page.locator('.local-badge').isVisible(),cfg.hideBadge?width>cfg.bp:true,label+': existing badge visibility');if(await page.locator('.local-badge').isVisible())await bounds(page.locator('.local-badge'),width,height,label,false);
-assert.equal(await page.locator('body > footer').isVisible(),width>cfg.bp,label+': informational footer');
+assert.equal(await page.locator('.local-badge').isVisible(),page.viewportSize().width > 820 && (cfg.hideBadge?width>cfg.bp:true),label+': existing badge visibility');if(await page.locator('.local-badge').isVisible())await bounds(page.locator('.local-badge'),width,height,label,false);
+assert.equal(await page.locator('body > footer').isVisible(),page.viewportSize().width > 820,label+': informational footer');
 // 659-byte 96x64 one-second green WebM, no audio; generated solely for this test.
 await page.locator('#videoInput').setInputFiles({name:'synthetic-green.webm',mimeType:'video/webm',buffer:Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJjEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggJN7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAj0AAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WIaUCG/cLBFd+cgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QL68IA4JCwgWC6gUCagQJVsIRVuYEBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WIaUCG/cLBFd9nyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAxLjAwMDAwMDAwMAAfQ7Z1QKTngQCjv4EAAICQAwCdASpgAEAAAEcIhYWIhYSIAgICdPJOQRddHsWdOnTp06b4AP79nahN2Hf/774f/33w//vvh/koAKOWgQDIANEBAAEQEAAYABhYL/QACIUoAKOWgQGQANEBAAEQEAAYABhYL/QACIUoAKOWgQJYANEBAAEQEAAYABhYL/QACIUoAKOWgQMgANEBAAEQEAAYABhYL/QACIUoABxTu2uRu4+zgQC3iveBAfGCAaPwgQM=','base64')});
 await page.waitForFunction(()=>{const v=document.querySelector('#videoPreview');return v.readyState>=2&&v.videoWidth===96&&!document.querySelector('#runButton').disabled;});assert.equal(await page.locator('#fileName').textContent(),'synthetic-green.webm');assert.equal(await page.locator('#mobileSaveButton').isDisabled(),true);
 if(cfg.nav){assert.equal(await page.locator(cfg.nav).isVisible(),width<=cfg.bp,label+': functional navigation');if(width<=cfg.bp)await bounds(page.locator(cfg.nav),width,height,label);}
-for(const w of [cfg.bp+1,cfg.bp,width]){await page.setViewportSize({width:w,height});assert.equal(await page.locator('body > footer').isVisible(),w>cfg.bp,label+': footer resize');}
+for(const w of [821,820,cfg.bp+1,cfg.bp,width]){await page.setViewportSize({width:w,height});assert.equal(await page.locator('body > footer').isVisible(),page.viewportSize().width > 820,label+': footer resize');}
 await page.evaluate(()=>scrollTo({left:0,top:0,behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+': page width');if(cfg.nav&&width<=cfg.bp)await bounds(page.locator(cfg.nav),width,height,label);
 await page.locator(cfg.help).click();const body=page.locator('#helpDialog .dialog-body');
-for(const id of ['footerVersion','builderVersion']){assert.equal(await page.locator('#'+id).count(),1);assert.equal(await page.locator('#helpDialog #'+id).count(),1);assert.match(await page.locator('#'+id).textContent(),/^\d+\.\d+\.\d+$/);}assert.equal(await page.locator('body > footer #footerVersion,body > footer #builderVersion').count(),0);
-await body.evaluate(e=>{e.scrollTop=e.scrollHeight;});const last=await body.locator(':scope > :last-child').evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let node,last;while(node=walker.nextNode())if(node.textContent.trim())last=node;if(!last)throw Error('No final Help text');const range=document.createRange();range.setStart(last,last.textContent.trimEnd().length-1);range.setEnd(last,last.textContent.trimEnd().length);const r=range.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement)if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
+assert.equal(await page.locator('[data-bk-info]').getAttribute('data-version'),require('../app.config.json').version);for(const id of ['builderVersion']){assert.equal(await page.locator('#'+id).count(),1);assert.equal(await page.locator('#helpDialog #'+id).count(),1);assert.match(await page.locator('#'+id).textContent(),/^\d+\.\d+\.\d+$/);}assert.equal(await page.locator('body > footer #footerVersion,body > footer #builderVersion').count(),0);
+await body.evaluate(e=>{e.scrollTop=e.scrollHeight;});const last=await body.locator('[data-bk-about] > summary [data-bk-'+language+']').evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let node,last;while(node=walker.nextNode())if(node.textContent.trim())last=node;if(!last)throw Error('No final Help text');const range=document.createRange();range.setStart(last,last.textContent.trimEnd().length-1);range.setEnd(last,last.textContent.trimEnd().length);const r=range.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement)if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
 assert.ok(last.top>=last.clipTop-1&&last.bottom<=last.clipBottom+1,label+': actual Help final character '+JSON.stringify(last));assert.ok(await body.evaluate(e=>e.scrollWidth<=e.clientWidth+1),label+': Help width');await bounds(page.locator('#helpDialog .dialog-header'),width,height,label);
 const chrome=await page.locator('#helpDialog').evaluate(dialog=>{const h=dialog.querySelector('.dialog-header'),title=dialog.querySelector('#helpTitle'),close=h.querySelector('button'),rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};return{dialog:rect(dialog),header:rect(h),title:rect(title),close:rect(close),versions:[...dialog.querySelectorAll('#footerVersion,#builderVersion')].map(e=>({id:e.id,text:e.textContent,...rect(e)}))};});
 for(const key of ['title','close']){const r=chrome[key],h=chrome.header,d=chrome.dialog;assert.ok(r.x>=Math.max(h.x,d.x)-1&&r.x+r.width<=Math.min(h.x+h.width,d.x+d.width)+1&&r.y>=Math.max(h.y,d.y)-1&&r.y+r.height<=Math.min(h.y+h.height,d.y+d.height)+1,label+': Help '+key+' within header '+JSON.stringify(chrome));}
@@ -96,7 +83,7 @@ if(file==='dist/index.html'&&language==='en'&&width===320)console.log('HELP_CHRO
 if(file==='dist/index.html'&&[1360,320].includes(width)){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.screenshot({path:path.join(evidence,`${language}-${width}.png`)});}
 const box=await page.locator('#helpDialog').boundingBox(),point=[[1,1],[width-1,1],[1,height-1],[width-1,height-1]].find(([x,y])=>x<box.x||x>box.x+box.width||y<box.y||y>box.y+box.height);assert.ok(point,label+': genuine backdrop');const y=await page.evaluate(()=>scrollY);await page.mouse.move(...point);await page.mouse.wheel(0,400);await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>scrollY),y,label+': background locked');
 await page.keyboard.press('Escape');assert.equal(await page.locator('#helpDialog').isVisible(),false);await page.locator(cfg.lang).click();await page.locator(cfg.lang).click();
-for(const id of ['footerVersion','builderVersion']){assert.equal(await page.locator('#'+id).count(),1);assert.equal(await page.locator('#helpDialog #'+id).count(),1);assert.match(await page.locator('#'+id).textContent(),/^\d+\.\d+\.\d+$/);}assert.equal(await page.locator('body > footer #footerVersion,body > footer #builderVersion').count(),0);
+assert.equal(await page.locator('[data-bk-info]').getAttribute('data-version'),require('../app.config.json').version);for(const id of ['builderVersion']){assert.equal(await page.locator('#'+id).count(),1);assert.equal(await page.locator('#helpDialog #'+id).count(),1);assert.match(await page.locator('#'+id).textContent(),/^\d+\.\d+\.\d+$/);}assert.equal(await page.locator('body > footer #footerVersion,body > footer #builderVersion').count(),0);
 await page.locator(cfg.help).click();await page.locator(cfg.close).click();assert.equal(await page.locator('#helpDialog').isVisible(),false);
 if((file==='dist/index.html'&&width===1360)||file==='dist/index.self-extract.html')await verifyConversion(page,label,language,width>cfg.bp);
 assert.deepEqual(errors,[],label+': console errors');assert.deepEqual(requests,[],label+': runtime requests');console.log('PASS '+label);

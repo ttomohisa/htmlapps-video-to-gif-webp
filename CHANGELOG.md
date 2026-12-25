@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Embed the license texts and notices from the pinned FFmpeg distribution alongside the existing source information.
+
 ## v1.0.5
 - Add real Chromium conversion, crop, download, cancellation and retry checks for local HTML; package upstream license texts and repair missing release assets only at the original tagged commit.
 - Reconcile late metadata after conversion, bound initialization and preview decoding, preserve prior output if preview fails, avoid duplicate filename extensions, and improve crop availability and workload warnings.
