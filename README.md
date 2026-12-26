@@ -236,3 +236,7 @@ The generated standalone HTML also embeds FFmpeg/libwebp-derived binary assets u
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
+
+## v1.0.6
+
+Move the playhead handle clear of both trim handles. Add Home and End seeking and a keyboard-accessible video picker.
