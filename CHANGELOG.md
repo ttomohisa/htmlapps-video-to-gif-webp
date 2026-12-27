@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.7
+
+- The app name stays available as the main heading while you work.
+
 ## v1.0.6
 
 - Move the playhead handle clear of both trim handles. Add Home and End seeking and a keyboard-accessible video picker.
