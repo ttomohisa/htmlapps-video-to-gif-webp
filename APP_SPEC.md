@@ -140,3 +140,7 @@ Hide only the informational page footer at 820px and below. Preserve functional 
 ## v1.0.6 — Interaction requirements
 
 Move the playhead handle clear of both trim handles. Add Home and End seeking and a keyboard-accessible video picker.
+
+## v1.0.7 — Interaction requirements
+
+The app name stays available as the main heading while you work.
