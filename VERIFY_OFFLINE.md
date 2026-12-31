@@ -8,4 +8,6 @@
 6. Open DevTools Network before each conversion and confirm there are no requests.
 7. Repeat with `dist/index.self-extract.html`.
 
-After the first successful build, rebuilding can also work offline while the verified `.cache/ffmpeg-wasm-builder-v1.5.0` files remain present.
+To rebuild offline, keep the cached checksums and archives under `.cache/ffmpeg-wasm-builder-v<version>/` for the version pinned in `ffmpeg.config.json`.
+
+In Playwright's Linux WebKit 26.0 and 26.5, a page opened via `file://` can display the video but fail with `NotReadableError` when a worker reads the file. Test conversion and download in addition to preview. For offline conversion on these systems, open the same HTML in Chromium or Firefox.

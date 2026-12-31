@@ -24,10 +24,23 @@ async function verifyConversion(page,label,language,desktop){
   const choose=async format=>page.locator('input[name="format"][value="'+format+'"]').check();
   const result=page.locator('#resultPreview');
   const waitIdle=()=>page.waitForFunction(()=>!document.querySelector('#runButton').disabled&&document.querySelector('#cancelRunButton').hidden,{},{timeout:90000});
-  async function convert(format){
+  async function convert(format,switchLanguage=false){
     await choose(format);
-    await page.locator('#runButton').click();
+    const switchedDuration=language==='ja'?'1.00 sec':'1.00 秒';
+    if(switchLanguage){
+      // Switch before the real async runner can finish, even on a fast machine.
+      const during=await page.evaluate(()=>{
+        document.querySelector('#runButton').click();
+        document.querySelector('#languageButton').click();
+        return {locked:document.querySelector('#endInput').disabled, duration:document.querySelector('#trimDuration').textContent};
+      });
+      assert.deepEqual(during,{locked:true,duration:switchedDuration},label+': localized locked range');
+    }else await page.locator('#runButton').click();
     await page.waitForFunction(ext=>{const img=document.querySelector('#resultPreview');return !document.querySelector('#runButton').disabled&&document.querySelector('#resultSection').classList.contains('is-visible')&&img.alt===ext.toUpperCase()&&img.complete&&img.naturalWidth>0;},format,{timeout:90000});
+    if(switchLanguage){
+      assert.equal(await page.locator('#trimDuration').textContent(),switchedDuration,label+': localized range after conversion');
+      await page.locator('#languageButton').click();
+    }
     const dimensions=await result.evaluate(img=>[img.naturalWidth,img.naturalHeight]);
     assert.equal(dimensions[0],dimensions[1],label+': square crop');
     const pending=page.waitForEvent('download');
@@ -40,7 +53,7 @@ async function verifyConversion(page,label,language,desktop){
     if(format==='gif')assert.ok(meta.totalDurationCs>0,label+': encoded timing');
     return await result.getAttribute('src');
   }
-  await convert('gif');
+  await convert('gif',true);
   const previous=await convert('webp');
   // Both clicks occur in one browser task, before asynchronous initialization
   // can finish. No runtime or Worker is mocked.
@@ -48,7 +61,29 @@ async function verifyConversion(page,label,language,desktop){
   await page.evaluate(()=>{document.querySelector('#runButton').click();document.querySelector('#cancelRunButton').click();});
   await waitIdle();
   assert.equal(await result.getAttribute('src'),previous,label+': previous result retained after cancel');
-  await convert('gif');
+  const latest=await convert('gif');
+  // These contexts request reduced motion. Returning to settings must finish
+  // in the click handler, without waiting for a smooth scroll animation.
+  await page.locator('#makeAnotherButton').scrollIntoViewIfNeeded();
+  const settingsVisible=await page.evaluate(()=>{
+    document.querySelector('#makeAnotherButton').click();
+    const top=document.querySelector('#settingsSection').getBoundingClientRect().top;
+    return top>=-1&&top<innerHeight;
+  });
+  assert.ok(settingsVisible,label+': reduced motion when changing settings');
+  const remove=page.locator('#clearVideoButton');
+  await remove.press('Enter');
+  await page.locator('#appConfirmDialog').waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await remove.evaluate(el=>document.activeElement===el),true,label+': Escape restores focus');
+  assert.equal(await result.getAttribute('src'),latest,label+': cancelled removal preserves preview');
+  assert.equal(await page.locator('#mobileSaveButton').isEnabled(),true,label+': cancelled removal preserves Save');
+  await remove.press('Enter');
+  await page.locator('#appConfirmOk').click();
+  assert.equal(await page.locator('#chooseVideoButton').evaluate(el=>document.activeElement===el),true,label+': focus after removal');
+  assert.equal(await page.locator('#mobileSaveButton').isDisabled(),true,label+': Save disabled after removal');
+  assert.equal(await result.getAttribute('src'),null,label+': confirmed removal clears preview');
+  assert.equal(await page.locator('#outputFilename').inputValue(),'animation',label+': cleared output name');
   console.log('CONVERSION_PASS '+label);
 }
 async function main(){fs.mkdirSync(evidence,{recursive:true});const browser=await chromium.launch();try{

@@ -761,6 +761,7 @@
     </div>
   </header>
 
+  <!-- APP:BEGIN -->
   <main class="main">
     <section class="intro" aria-labelledby="pageIntro">
       <div>
@@ -781,12 +782,13 @@
             <button id="chooseVideoButton" class="button primary" type="button" data-i18n="chooseVideo">動画を選択</button>
             <input class="file-input" id="videoInput" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv,.avi" hidden>
             <button class="file-fallback-button" id="fileFallbackButton" type="button" data-i18n="fileFallback">ファイルから選択</button>
+            <!-- Keep Files unrestricted so phones can bypass the media gallery. Validate after selection. -->
             <input id="fileFallbackInput" type="file" hidden>
           </div>
 
           <div class="source-wrap" id="sourceWrap">
             <div class="source-preview-area">
-              <div class="video-box" id="videoBox"><video id="videoPreview" playsinline preload="metadata"></video><div class="crop-overlay" id="cropOverlay" hidden><button class="crop-drag-handle" id="cropDragHandle" type="button" data-i18n="moveCrop">移動</button></div><button class="video-play-button" id="videoPlayButton" type="button" disabled data-i18n-aria-label="play"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button><video id="filmstripProbe" class="filmstrip-probe" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+              <div class="video-box" id="videoBox"><video id="videoPreview" playsinline preload="metadata" data-i18n-aria-label="videoPreview"></video><div class="crop-overlay" id="cropOverlay" hidden><button class="crop-drag-handle" id="cropDragHandle" type="button" data-i18n="moveCrop">移動</button></div><button class="video-play-button" id="videoPlayButton" type="button" disabled data-i18n-aria-label="play"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button><video id="filmstripProbe" class="filmstrip-probe" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
               <div class="preview-warning" id="previewWarning" data-i18n="previewWarning">この動画はプレビューできませんが、変換できる場合があります。開始・終了は秒数で指定してください。</div>
             </div>
             <div class="source-info">
@@ -798,7 +800,8 @@
               </dl>
               <div class="source-actions">
                 <button class="button" id="replaceButton" type="button" data-i18n="replaceVideo">別の動画</button>
-                <button class="button ghost" id="clearVideoButton" type="button" data-i18n="clearVideo">解除</button><button class="file-fallback-button" id="replaceFallbackButton" type="button" data-i18n="fileFallback">ファイルから選択</button>
+                <button class="button ghost" id="clearVideoButton" type="button" aria-haspopup="dialog" aria-controls="appConfirmDialog" data-i18n="clearVideo">解除</button>
+                <button class="file-fallback-button" id="replaceFallbackButton" type="button" data-i18n="fileFallback">ファイルから選択</button>
               </div>
             </div>
           </div>
@@ -807,7 +810,10 @@
             <div class="timeline-wrap">
               <div class="timeline-top">
                 <div class="timeline-title-row"><span class="timeline-title" data-i18n="trimRange">切り出す範囲</span></div>
-                <span class="timeline-selection"><span id="timelineSelection">0:00.000 → 0:05.000</span><strong id="trimDuration">5.00秒</strong></span>
+                <span class="timeline-selection">
+                  <span id="timelineSelection">0:00.000 → 0:05.000</span>
+                  <strong id="trimDuration"><span id="trimDurationValue">5.00</span> <span data-i18n="seconds">秒</span></strong>
+                </span>
               </div>
               <div class="timeline" id="timeline" role="group" data-i18n-aria-label="trimRange">
                 <div class="timeline-base"><div class="timeline-filmstrip" id="timelineFilmstrip" aria-hidden="true"></div><div class="timeline-selected" id="timelineSelected"></div></div>
@@ -819,7 +825,7 @@
               </div>
               <div class="timeline-labels"><span>0:00</span><span id="timelineEndLabel">0:05</span></div>
               <div class="timeline-scrub-hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/></svg><span data-i18n="timelineScrubHint">開始・終了をドラッグして範囲を調整できます。白い縦線で再生位置を移動できます。</span><span class="timeline-filmstrip-status" id="filmstripStatus" data-i18n="thumbPreparing">サムネイルを準備中…</span></div>
-              <div class="fine-tune-toolbar" aria-label="Fine tune step">
+              <div class="fine-tune-toolbar">
                 <span class="fine-tune-label" data-i18n="fineTuneStep">微調整幅</span>
                 <div class="fine-step-segment" role="group" data-i18n-aria-label="fineTuneStep">
                   <button class="fine-step-button is-active" type="button" data-fine-step="frame" aria-pressed="true" data-i18n="oneFrame">1フレーム</button>
@@ -902,7 +908,7 @@
             <div class="advanced-body format-advanced" id="webpAdvanced">
               <label class="field"><span class="field-label" data-i18n="webpQualityLabel">WebP画質</span><input class="input" id="webpQuality" type="number" min="0" max="100" step="1" value="75" aria-describedby="webpQualityHint"><small class="setting-hint" id="webpQualityHint" data-i18n="webpQualityHint">0〜100。高いほど画質が良くなりますが、容量が増えます。ロスレス時は圧縮の度合いを調整します。</small></label>
               <label class="field"><span class="field-label" data-i18n="compressionLabel">圧縮レベル</span><input class="input" id="webpCompression" type="number" min="0" max="6" step="1" value="4" aria-describedby="webpCompressionHint"><small class="setting-hint" id="webpCompressionHint" data-i18n="webpCompressionHint">0〜6。高いほど圧縮に時間がかかりますが、容量を抑えやすくなります。</small></label>
-              <label class="checkbox-row"><input id="webpLossless" type="checkbox"><span data-i18n="losslessWebp">Lossless WebP</span></label>
+              <label class="checkbox-row"><input id="webpLossless" type="checkbox"><span data-i18n="losslessWebp">ロスレスWebP（可逆圧縮）</span></label>
             </div>
           </details>
         </div>
@@ -954,15 +960,16 @@
 
     </div>
   </main>
+  <!-- APP:END -->
 
   <footer class="footer" data-bk-footer>
     <div class="footer-inner">
-      <div class="footer-meta"><span>v1.0.7</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div>
+      <div class="footer-meta"><span>v1.0.8</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div>
       <a class="footer-link" href="https://github.com/ttomohisa/htmlapps-video-to-gif-webp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
     </div>
   </footer>
 
-  <nav class="app-mobile-bottom-bar" id="mobileBar" aria-label="Mobile actions">
+  <nav class="app-mobile-bottom-bar" id="mobileBar" data-i18n-aria-label="mobileActions">
     <button class="mobile-item is-active" type="button" data-target="sourceSection" data-key="source" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span data-i18n="mobileVideo">動画</span></button>
     <button class="mobile-item" type="button" data-target="settingsSection" data-key="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg><span data-i18n="mobileSettings">設定</span></button>
     <button class="mobile-item primary" id="mobileRunButton" type="button" data-action="run" data-key="run" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg><span data-i18n="mobileCreate">作成</span></button>
@@ -980,7 +987,13 @@
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
       <p data-i18n="helpPrivacyBody">動画と変換結果はこの端末内だけで処理されます。アプリ実行中のネットワーク通信はCSPで無効化されています。</p>
       <h3 data-i18n="helpNotesTitle">注意事項</h3>
-      <ul><li data-i18n="helpNotePreview">プレビューできない動画も変換できる場合があります。その場合は開始・終了を秒数で入力してください。切り抜きには動画のサイズが必要です。</li><li data-i18n="helpNoteMemory">動画の範囲を短くしたり、横幅やFPSを下げたりすると、変換時間とファイルサイズを抑えやすくなります。出力は一時的にブラウザーのメモリに作られるため、長い4K動画は短い範囲から試してください。迷ったら横幅480px、15fpsを目安にしてください。</li><li data-i18n="helpNoteSettings">横幅を変えても、切り抜き後の縦横比は維持されます。FPSを上げると動きが滑らかになり、容量も増えやすくなります。繰り返し再生をオフにすると1回だけ再生します。</li><li data-i18n="helpNoteTiming">GIFのフレーム間隔は1/100秒単位です。指定FPSによって丸めが発生し、再生アプリによって表示速度が異なる場合があります。</li></ul>
+      <ul>
+        <li data-i18n="helpNoteRemove">動画の選択を解除したり、別の動画に切り替えたりすると、変換結果も消えます。残したい結果は先に保存してください。</li>
+        <li data-i18n="helpNotePreview">プレビューできない動画も変換できる場合があります。その場合は開始・終了を秒数で入力してください。切り抜きには動画のサイズが必要です。</li>
+        <li data-i18n="helpNoteMemory">動画の範囲を短くしたり、横幅やFPSを下げたりすると、変換時間とファイルサイズを抑えやすくなります。出力は一時的にブラウザーのメモリに作られるため、長い4K動画は短い範囲から試してください。迷ったら横幅480px、15fpsを目安にしてください。</li>
+        <li data-i18n="helpNoteSettings">横幅を変えても、切り抜き後の縦横比は維持されます。FPSを上げると動きが滑らかになり、容量も増えやすくなります。繰り返し再生をオフにすると1回だけ再生します。</li>
+        <li data-i18n="helpNoteTiming">GIFのフレーム間隔は1/100秒単位です。指定FPSによって丸めが発生し、再生アプリによって表示速度が異なる場合があります。</li>
+      </ul>
       <p class="dialog-note" data-i18n="helpOffline">保存したHTMLを直接開いて、オフラインでも変換できます。</p>
       <p class="dialog-note"><span data-i18n="licenseSummary">アプリ本体: MIT。FFmpeg: LGPL-2.1-or-later。libwebp: BSD系ライセンス。</span> <a href="https://github.com/ttomohisa/htmlapps-video-to-gif-webp/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" data-i18n="licenseDetails">ライセンスとソース</a></p>
       <details class="build-details" data-bk-about>
@@ -990,9 +1003,9 @@
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt><span data-bk-ja>バージョン</span><span data-bk-en>Version</span></dt><dd>1.0.7</dd></div>
+          <div class="about-row"><dt><span data-bk-ja>バージョン</span><span data-bk-en>Version</span></dt><dd>1.0.8</dd></div>
           <div class="about-row"><dt><span data-bk-ja>本体ライセンス</span><span data-bk-en>App license</span></dt><dd>MIT License</dd></div>
-          <div class="about-row"><dt><span data-bk-ja>生成日時</span><span data-bk-en>Built</span></dt><dd>2026-12-27 14:03 UTC</dd></div>
+          <div class="about-row"><dt><span data-bk-ja>生成日時</span><span data-bk-en>Built</span></dt><dd>2026-12-31 12:41 UTC</dd></div>
           <div class="about-row"><dt><span data-bk-ja>FFmpeg WASM Builder</span><span data-bk-en>FFmpeg WASM Builder</span></dt><dd><span id="builderVersion">1.10.1</span></dd></div>
         </dl>
         <details class="license-details" data-bk-license>
@@ -1019,7 +1032,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
         </details>
-        <div data-bk-info data-name="Video to GIF / WebP" data-version="1.0.7" data-built="2026-12-27 14:03 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Video to GIF / WebP" data-version="1.0.8" data-built="2026-12-31 12:41 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-video-to-gif-webp" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-video-to-gif-webp</a></div>
           <div class="bk-actions">
@@ -2437,7 +2450,7 @@ litigation is filed.</pre></details>
   <!-- APP:HELP:END -->
 
   <dialog class="app-confirm-dialog" id="appConfirmDialog" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMessage">
-    <div class="app-confirm-header"><h2 class="app-confirm-title" id="appConfirmTitle">確認</h2><button class="app-confirm-close" id="appConfirmClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
+    <div class="app-confirm-header"><h2 class="app-confirm-title" id="appConfirmTitle">確認</h2><button class="app-confirm-close" id="appConfirmClose" type="button" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
     <div class="app-confirm-body"><p class="app-confirm-message" id="appConfirmMessage"></p><div class="app-confirm-actions"><button class="app-confirm-button" id="appConfirmCancel" type="button">キャンセル</button><button class="app-confirm-button primary" id="appConfirmOk" type="button">続行</button></div></div>
   </dialog>
 
@@ -3028,8 +3041,8 @@ litigation is filed.</pre></details>
   <script>
     (() => {
       'use strict';
-      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Video to GIF / WebP","nameJa":"動画をGIF / WebPに変換","slug":"video-to-gif-webp","version":"1.0.7","description":"Create animated GIF or WebP files from a selected range of a video entirely in your browser.","descriptionJa":"動画の好きな範囲を、ブラウザー内だけでアニメーションGIFまたはWebPに変換します。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-video-to-gif-webp"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"}}};
-      const BUILD_MANIFEST = {"schemaVersion":1,"builder":"htmlapps-video-to-gif-webp/1.0","generatedAtUtc":"2026-12-27T14:03:16.4280375Z","app":{"name":"Video to GIF / WebP","slug":"video-to-gif-webp","version":"1.0.7"},"dependencies":[],"ffmpeg":{"repository":"ttomohisa/htmlapps-ffmpeg-wasm-builder","version":"1.10.1","profiles":[{"id":"video-to-gif","archive":"ffmpeg-wasm-video-to-gif-v1.10.1.zip","archiveSha256":"f165f455a6033998de55b0fdf55622199f5cadb8ed27e5af4e6285d1947b08f8","outputMime":"image/gif","license":"LGPL-2.1-or-later","ffmpegJsGzipBytes":18782,"ffmpegJsGzipSha256":"1ab494804cc3eecfc7c56aca9fd28d7b840a695f3cb60b37c50afa92616771c9","ffmpegWasmGzipBytes":1042963,"ffmpegWasmGzipSha256":"1c7ece9af7e953330a06fc80d9bb9bf9316cdcdd7503da926a563ece500da2c1","upstreamManifest":{"schemaVersion":8,"builderVersion":"1.10.1","profile":"video-to-gif","displayName":"Video to Animated GIF","binaryLicense":"LGPL-2.1-or-later","versions":{"emscripten":"6.0.6","emscriptenCommit":"ce75e06884093bcefb86a6b8fd56a5d62a4cc245","ffmpegRef":"n9.0.1","ffmpegCommit":"bf1b838f2ab88b4f8fd83443325c782ea0e0f7fa","x264Ref":"stable","x264Commit":"31e19f92f00c7003fa115047ce50978bc98c3a0d","x264Linked":false,"zlibLinked":false,"freetypePortLinked":false,"harfbuzzPortLinked":false,"libwebpRef":"v1.6.0","libwebpCommit":"4fa21912338357f89e4fd51cf2368325b59e9bd9","libwebpLinked":false,"libvpxRef":"v1.16.0","libvpxCommit":"1024874c5919305883187e2953de8fcb4c3d7fa6","libvpxLinked":false,"libopusRef":"v1.5.2","libopusCommit":"ddbe48383984d56acd9e1ab6a090c54ca6b735a6","libopusLinked":false,"lameVersion":"4.0","lameSourceSha256":"3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb","libmp3lameLinked":false},"runtime":{"frontend":"public-libav-runner","runnerApiVersion":1,"threading":"single-thread","factory":"createFFmpegCore","pthreadPoolSize":0,"decoderThreadCount":1,"encoderThreadCount":1,"x264LookaheadThreadCount":0,"requiresSharedArrayBuffer":false,"requiresCrossOriginIsolation":false,"fileProtocolSingleHtml":true,"workerFsInput":true,"pthreadWorkerStrategy":"none"},"capabilities":{"operation":"video-to-animated-gif","trim":true,"resize":true,"crop":true,"fps":true,"palettegen":true,"paletteuse":true,"colors":true,"dither":true,"autorotate":true,"loop":true,"audio":false,"workerFsInput":true,"arbitraryFfmpegArgs":false},"catalog":{"filters":[],"encoders":[],"decoders":[],"muxers":[],"demuxers":[]},"files":{"ffmpeg.js":{"bytes":68493,"sha256":"20fc1be88bec702465339b65f53823c4537647334a26228e1efef979d909e202"},"ffmpeg.wasm":{"bytes":2760868,"sha256":"b0bdf097cf014e5d2951dd1b00bd3f778ba34c283abb97e15449bc4102d2ce9d"},"ffmpeg.js.gz":{"bytes":18782},"ffmpeg.wasm.gz":{"bytes":1042963}}}},{"id":"video-to-webp","archive":"ffmpeg-wasm-video-to-webp-v1.10.1.zip","archiveSha256":"b37711ed8cb05a299ee865c676446e8c400686953ca8e837e43a58e6402dcae4","outputMime":"image/webp","license":"LGPL-2.1-or-later","ffmpegJsGzipBytes":18782,"ffmpegJsGzipSha256":"d296986efea049393c72f7c82755ae9b12fb2e5c6b7da891757ed7142279df17","ffmpegWasmGzipBytes":1159104,"ffmpegWasmGzipSha256":"24ce3e687b0a9685eea7a99c9a5176f407375e88a865b6150878d5ed7f46821a","upstreamManifest":{"schemaVersion":8,"builderVersion":"1.10.1","profile":"video-to-webp","displayName":"Video to Animated WebP","binaryLicense":"LGPL-2.1-or-later","versions":{"emscripten":"6.0.6","emscriptenCommit":"ce75e06884093bcefb86a6b8fd56a5d62a4cc245","ffmpegRef":"n9.0.1","ffmpegCommit":"bf1b838f2ab88b4f8fd83443325c782ea0e0f7fa","x264Ref":"stable","x264Commit":"31e19f92f00c7003fa115047ce50978bc98c3a0d","x264Linked":false,"zlibLinked":false,"freetypePortLinked":false,"harfbuzzPortLinked":false,"libwebpRef":"v1.6.0","libwebpCommit":"4fa21912338357f89e4fd51cf2368325b59e9bd9","libwebpLinked":true,"libvpxRef":"v1.16.0","libvpxCommit":"1024874c5919305883187e2953de8fcb4c3d7fa6","libvpxLinked":false,"libopusRef":"v1.5.2","libopusCommit":"ddbe48383984d56acd9e1ab6a090c54ca6b735a6","libopusLinked":false,"lameVersion":"4.0","lameSourceSha256":"3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb","libmp3lameLinked":false},"runtime":{"frontend":"public-libav-runner","runnerApiVersion":1,"threading":"single-thread","factory":"createFFmpegCore","pthreadPoolSize":0,"decoderThreadCount":1,"encoderThreadCount":1,"x264LookaheadThreadCount":0,"requiresSharedArrayBuffer":false,"requiresCrossOriginIsolation":false,"fileProtocolSingleHtml":true,"workerFsInput":true,"pthreadWorkerStrategy":"none"},"capabilities":{"operation":"video-to-animated-webp","trim":true,"resize":true,"crop":true,"fps":true,"quality":true,"lossless":true,"compressionLevel":true,"autorotate":true,"loop":true,"audio":false,"libwebp":true,"workerFsInput":true,"arbitraryFfmpegArgs":false},"catalog":{"filters":[],"encoders":[],"decoders":[],"muxers":[],"demuxers":[]},"files":{"ffmpeg.js":{"bytes":68493,"sha256":"20fc1be88bec702465339b65f53823c4537647334a26228e1efef979d909e202"},"ffmpeg.wasm":{"bytes":3040010,"sha256":"55fa11417fe1e5f13bf52282cc2049c65d3a8987c9298faeaadbc0aef8984ee8"},"ffmpeg.js.gz":{"bytes":18782},"ffmpeg.wasm.gz":{"bytes":1159104}}}}]}};
+      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Video to GIF / WebP","nameJa":"動画をGIF / WebPに変換","slug":"video-to-gif-webp","version":"1.0.8","description":"Create animated GIF or WebP files from a selected range of a video entirely in your browser.","descriptionJa":"動画の好きな範囲を、ブラウザー内だけでアニメーションGIFまたはWebPに変換します。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-video-to-gif-webp"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"}}};
+      const BUILD_MANIFEST = {"schemaVersion":1,"builder":"htmlapps-video-to-gif-webp/1.0","generatedAtUtc":"2026-12-31T12:41:40.2880027Z","app":{"name":"Video to GIF / WebP","slug":"video-to-gif-webp","version":"1.0.8"},"dependencies":[],"ffmpeg":{"repository":"ttomohisa/htmlapps-ffmpeg-wasm-builder","version":"1.10.1","profiles":[{"id":"video-to-gif","archive":"ffmpeg-wasm-video-to-gif-v1.10.1.zip","archiveSha256":"f165f455a6033998de55b0fdf55622199f5cadb8ed27e5af4e6285d1947b08f8","outputMime":"image/gif","license":"LGPL-2.1-or-later","ffmpegJsGzipBytes":18782,"ffmpegJsGzipSha256":"1ab494804cc3eecfc7c56aca9fd28d7b840a695f3cb60b37c50afa92616771c9","ffmpegWasmGzipBytes":1042963,"ffmpegWasmGzipSha256":"1c7ece9af7e953330a06fc80d9bb9bf9316cdcdd7503da926a563ece500da2c1","upstreamManifest":{"schemaVersion":8,"builderVersion":"1.10.1","profile":"video-to-gif","displayName":"Video to Animated GIF","binaryLicense":"LGPL-2.1-or-later","versions":{"emscripten":"6.0.6","emscriptenCommit":"ce75e06884093bcefb86a6b8fd56a5d62a4cc245","ffmpegRef":"n9.0.1","ffmpegCommit":"bf1b838f2ab88b4f8fd83443325c782ea0e0f7fa","x264Ref":"stable","x264Commit":"31e19f92f00c7003fa115047ce50978bc98c3a0d","x264Linked":false,"zlibLinked":false,"freetypePortLinked":false,"harfbuzzPortLinked":false,"libwebpRef":"v1.6.0","libwebpCommit":"4fa21912338357f89e4fd51cf2368325b59e9bd9","libwebpLinked":false,"libvpxRef":"v1.16.0","libvpxCommit":"1024874c5919305883187e2953de8fcb4c3d7fa6","libvpxLinked":false,"libopusRef":"v1.5.2","libopusCommit":"ddbe48383984d56acd9e1ab6a090c54ca6b735a6","libopusLinked":false,"lameVersion":"4.0","lameSourceSha256":"3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb","libmp3lameLinked":false},"runtime":{"frontend":"public-libav-runner","runnerApiVersion":1,"threading":"single-thread","factory":"createFFmpegCore","pthreadPoolSize":0,"decoderThreadCount":1,"encoderThreadCount":1,"x264LookaheadThreadCount":0,"requiresSharedArrayBuffer":false,"requiresCrossOriginIsolation":false,"fileProtocolSingleHtml":true,"workerFsInput":true,"pthreadWorkerStrategy":"none"},"capabilities":{"operation":"video-to-animated-gif","trim":true,"resize":true,"crop":true,"fps":true,"palettegen":true,"paletteuse":true,"colors":true,"dither":true,"autorotate":true,"loop":true,"audio":false,"workerFsInput":true,"arbitraryFfmpegArgs":false},"catalog":{"filters":[],"encoders":[],"decoders":[],"muxers":[],"demuxers":[]},"files":{"ffmpeg.js":{"bytes":68493,"sha256":"20fc1be88bec702465339b65f53823c4537647334a26228e1efef979d909e202"},"ffmpeg.wasm":{"bytes":2760868,"sha256":"b0bdf097cf014e5d2951dd1b00bd3f778ba34c283abb97e15449bc4102d2ce9d"},"ffmpeg.js.gz":{"bytes":18782},"ffmpeg.wasm.gz":{"bytes":1042963}}}},{"id":"video-to-webp","archive":"ffmpeg-wasm-video-to-webp-v1.10.1.zip","archiveSha256":"b37711ed8cb05a299ee865c676446e8c400686953ca8e837e43a58e6402dcae4","outputMime":"image/webp","license":"LGPL-2.1-or-later","ffmpegJsGzipBytes":18782,"ffmpegJsGzipSha256":"d296986efea049393c72f7c82755ae9b12fb2e5c6b7da891757ed7142279df17","ffmpegWasmGzipBytes":1159104,"ffmpegWasmGzipSha256":"24ce3e687b0a9685eea7a99c9a5176f407375e88a865b6150878d5ed7f46821a","upstreamManifest":{"schemaVersion":8,"builderVersion":"1.10.1","profile":"video-to-webp","displayName":"Video to Animated WebP","binaryLicense":"LGPL-2.1-or-later","versions":{"emscripten":"6.0.6","emscriptenCommit":"ce75e06884093bcefb86a6b8fd56a5d62a4cc245","ffmpegRef":"n9.0.1","ffmpegCommit":"bf1b838f2ab88b4f8fd83443325c782ea0e0f7fa","x264Ref":"stable","x264Commit":"31e19f92f00c7003fa115047ce50978bc98c3a0d","x264Linked":false,"zlibLinked":false,"freetypePortLinked":false,"harfbuzzPortLinked":false,"libwebpRef":"v1.6.0","libwebpCommit":"4fa21912338357f89e4fd51cf2368325b59e9bd9","libwebpLinked":true,"libvpxRef":"v1.16.0","libvpxCommit":"1024874c5919305883187e2953de8fcb4c3d7fa6","libvpxLinked":false,"libopusRef":"v1.5.2","libopusCommit":"ddbe48383984d56acd9e1ab6a090c54ca6b735a6","libopusLinked":false,"lameVersion":"4.0","lameSourceSha256":"3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb","libmp3lameLinked":false},"runtime":{"frontend":"public-libav-runner","runnerApiVersion":1,"threading":"single-thread","factory":"createFFmpegCore","pthreadPoolSize":0,"decoderThreadCount":1,"encoderThreadCount":1,"x264LookaheadThreadCount":0,"requiresSharedArrayBuffer":false,"requiresCrossOriginIsolation":false,"fileProtocolSingleHtml":true,"workerFsInput":true,"pthreadWorkerStrategy":"none"},"capabilities":{"operation":"video-to-animated-webp","trim":true,"resize":true,"crop":true,"fps":true,"quality":true,"lossless":true,"compressionLevel":true,"autorotate":true,"loop":true,"audio":false,"libwebp":true,"workerFsInput":true,"arbitraryFfmpegArgs":false},"catalog":{"filters":[],"encoders":[],"decoders":[],"muxers":[],"demuxers":[]},"files":{"ffmpeg.js":{"bytes":68493,"sha256":"20fc1be88bec702465339b65f53823c4537647334a26228e1efef979d909e202"},"ffmpeg.wasm":{"bytes":3040010,"sha256":"55fa11417fe1e5f13bf52282cc2049c65d3a8987c9298faeaadbc0aef8984ee8"},"ffmpeg.js.gz":{"bytes":18782},"ffmpeg.wasm.gz":{"bytes":1159104}}}}]}};
       const $ = selector => document.querySelector(selector);
       const $$ = selector => Array.from(document.querySelectorAll(selector));
 
@@ -3037,8 +3050,13 @@ litigation is filed.</pre></details>
         ja: {
           brandMeta:'端末内で変換 · アップロードなし', pageIntro:'動画の好きな範囲をアニメーションGIFやWebPに変換できます。', localBadge:'完全ローカル処理',
           sourceTitle:'動画', sourceNote:'端末から動画を選択してください。', dropTitle:'動画をここにドロップ', chooseVideo:'動画を選択',fileFallback:'ファイルから選択', fileSize:'ファイルサイズ', duration:'長さ', resolution:'解像度', replaceVideo:'別の動画', clearVideo:'解除', previewWarning:'この動画はプレビューできませんが、変換できる場合があります。開始・終了は秒数で指定してください。',
+          videoPreview:'動画プレビュー', mobileActions:'モバイル操作', animatedFormat:'アニメーション{format}',
+          removeTitle:'動画の選択を解除しますか？', replaceTitle:'別の動画に切り替えますか？', replaceConfirm:'切り替える',
+          removeMessage:'切り出し範囲と切り抜き位置がリセットされます。端末の元動画は削除されません。',
+          discardResult:'現在の変換結果も消えます。残したい場合はキャンセルしてから保存してください。元の動画ファイルは削除されません。',
+          helpNoteRemove:'動画の選択を解除したり、別の動画に切り替えたりすると、変換結果も消えます。残したい結果は先に保存してください。',
           trimRange:'切り出す範囲', start:'開始', end:'終了', startPosition:'開始位置', endPosition:'終了位置', currentPosition:'現在位置', play:'再生', pause:'一時停止', setHere:'現在位置', playSelection:'選択範囲を再生', useFullVideo:'動画全体を選択', jumpStart:'開始位置を再生', jumpEnd:'終了位置へ移動', jumpStartShort:'開始へ移動', jumpEndShort:'終了へ移動', fineTuneStep:'微調整幅', oneFrame:'1フレーム', fineTune:'微調整', nudgeEarlier:'選択した幅だけ前へ', nudgeLater:'選択した幅だけ後ろへ', timelineScrubHint:'開始・終了をドラッグして範囲を調整できます。白い縦線で再生位置を移動できます。', thumbPreparing:'サムネイルを準備中…', thumbReady:'サムネイル表示', thumbUnavailable:'サムネイルを表示できません', seconds:'秒',
-          settingsTitle:'出力設定', filename:'出力ファイル名', format:'形式', formatWebpHint:'WebP: 高画質・小容量', formatGifHint:'GIF: 互換性重視', gifDescription:'互換性重視・256色まで', webpDescription:'高画質・小容量・フルカラー', crop:'切り抜き', cropHint:'必要な部分だけ切り抜き', cropNone:'なし', cropNote:'比率を選ぶとプレビューに枠が表示されます。枠上部の「移動」をドラッグして位置を調整できます。', moveCrop:'移動', playback:'再生', loopAnimation:'繰り返し再生', loopAnimationHint:'オフにすると1回だけ再生します', width:'横幅', widthHint:'縦横比は維持します', originalSize:'元サイズ', customValue:'自由入力', customWidthLabel:'横幅を自由入力', widthCustomHint:'16〜4096', customFpsLabel:'FPSを自由入力', fpsCustomHint:'1〜60', fpsHint:'高いほど滑らかで容量も増えやすくなります', quality:'品質', qualityHint:'高品質ほど容量が増えやすくなります', qualityLight:'軽量', qualityLightNote:'小さめ', qualityStandard:'標準', qualityStandardNote:'おすすめ', qualityHigh:'高品質', qualityHighNote:'大きめ', advanced:'詳細設定', gifColors:'GIF色数', losslessWebp:'Lossless WebP',
+          settingsTitle:'出力設定', filename:'出力ファイル名', format:'形式', formatWebpHint:'WebP: 高画質・小容量', formatGifHint:'GIF: 互換性重視', gifDescription:'互換性重視・256色まで', webpDescription:'高画質・小容量・フルカラー', crop:'切り抜き', cropHint:'必要な部分だけ切り抜き', cropNone:'なし', cropNote:'比率を選ぶとプレビューに枠が表示されます。枠上部の「移動」をドラッグして位置を調整できます。', moveCrop:'移動', playback:'再生', loopAnimation:'繰り返し再生', loopAnimationHint:'オフにすると1回だけ再生します', width:'横幅', widthHint:'縦横比は維持します', originalSize:'元サイズ', customValue:'自由入力', customWidthLabel:'横幅を自由入力', widthCustomHint:'16〜4096', customFpsLabel:'FPSを自由入力', fpsCustomHint:'1〜60', fpsHint:'高いほど滑らかで容量も増えやすくなります', quality:'品質', qualityHint:'高品質ほど容量が増えやすくなります', qualityLight:'軽量', qualityLightNote:'小さめ', qualityStandard:'標準', qualityStandardNote:'おすすめ', qualityHigh:'高品質', qualityHighNote:'大きめ', advanced:'詳細設定', gifColors:'GIF色数', losslessWebp:'ロスレスWebP（可逆圧縮）',
           createTitle:'作成',  selectVideoSummary:'動画を選択してください', createGif:'GIFを作成', createWebp:'WebPを作成', preparing:'準備中…', converting:'変換中…', loadingCore:'FFmpeg coreを展開中…', processing:'変換しています…', complete:'変換が完了しました。',
           resultTitle:'完成', resultNote:'プレビューを確認して保存してください。', outputDimensions:'サイズ', outputDuration:'長さ', save:'保存', share:'共有', makeAnother:'設定を変えてもう一度',
           footerLocal:'変換はブラウザー内で完結', mobileVideo:'動画', mobileSettings:'設定', mobileCreate:'作成', mobileSave:'保存',
@@ -3049,6 +3067,11 @@ litigation is filed.</pre></details>
         en: {
           brandMeta:'On-device conversion · No upload', pageIntro:'Convert any part of a video to an animated GIF or WebP.', localBadge:'Fully local processing',
           sourceTitle:'Video', sourceNote:'Choose a video from your device.', dropTitle:'Drop a video here', chooseVideo:'Choose video',fileFallback:'Choose from files', fileSize:'File size', duration:'Duration', resolution:'Resolution', replaceVideo:'Choose another', clearVideo:'Remove', previewWarning:'This video cannot be previewed, but conversion may still work. Enter the start and end times in seconds. Cropping requires known video dimensions.',
+          videoPreview:'Video preview', mobileActions:'Mobile actions', animatedFormat:'Animated {format}',
+          removeTitle:'Remove this video?', replaceTitle:'Switch to another video?', replaceConfirm:'Switch videos',
+          removeMessage:'This resets the selected range and crop position. The original video stays on your device.',
+          discardResult:'This discards the current result. To keep it, cancel and save it first. Your original video stays on your device.',
+          helpNoteRemove:'Removing or switching videos clears the current result. Save it first if you want to keep it.',
           trimRange:'Selected range', start:'Start', end:'End', startPosition:'Start position', endPosition:'End position', currentPosition:'Current position', play:'Play', pause:'Pause', setHere:'Use current', playSelection:'Play selected range', useFullVideo:'Use full video', jumpStart:'Play from start', jumpEnd:'Jump to end', jumpStartShort:'Go to start', jumpEndShort:'Go to end', fineTuneStep:'Fine-tune step', oneFrame:'1 frame', fineTune:'Fine tune', nudgeEarlier:'Move earlier by the selected step', nudgeLater:'Move later by the selected step', timelineScrubHint:'Drag the start and end handles to trim. Drag the white line to seek.', thumbPreparing:'Preparing thumbnails…', thumbReady:'Thumbnails ready', thumbUnavailable:'Thumbnails unavailable', seconds:'sec',
           settingsTitle:'Output settings', filename:'Output filename', format:'Format', formatWebpHint:'WebP: full color, compact', formatGifHint:'GIF: broad compatibility', gifDescription:'Broad compatibility · up to 256 colors', webpDescription:'High quality · compact · full color', crop:'Crop', cropHint:'Keep only the area you need', cropNone:'None', cropNote:'Choose a ratio to show a crop frame. Drag the “Move” handle at the top of the frame to reposition it.', moveCrop:'Move', playback:'Playback', loopAnimation:'Loop playback', loopAnimationHint:'Turn off to play only once', width:'Width', widthHint:'Aspect ratio is preserved', originalSize:'Original', customValue:'Custom', customWidthLabel:'Custom output width', widthCustomHint:'16–4096', customFpsLabel:'Custom FPS', fpsCustomHint:'1–60', fpsHint:'Higher FPS is smoother and usually increases file size', quality:'Quality', qualityHint:'Higher quality usually means larger files', qualityLight:'Light', qualityLightNote:'Smaller', qualityStandard:'Standard', qualityStandardNote:'Recommended', qualityHigh:'High', qualityHighNote:'Larger', advanced:'Advanced settings', gifColors:'GIF colors', losslessWebp:'Lossless WebP',
           createTitle:'Create',  selectVideoSummary:'Choose a video first', createGif:'Create GIF', createWebp:'Create WebP', preparing:'Preparing…', converting:'Converting…', loadingCore:'Inflating FFmpeg core…', processing:'Converting…', complete:'Conversion complete.',
@@ -3063,7 +3086,7 @@ litigation is filed.</pre></details>
       const state = {
         language:'ja', file:null, inputUrl:'', previewDuration:0, previewWidth:0, previewHeight:0,
         format:'webp', output:null, outputUrl:'', outputMime:'', outputExt:'', outputName:'', outputWidth:0, outputHeight:0, outputMeta:null,
-        processing:false, job:null, pendingConfirmation:false, trimTouched:false, metadataPending:false, statusKey:'', progressKey:'preparing', filmstripKey:'thumbPreparing', filmstripAbort:null, lastRunSignature:'', filenameTouched:false, toastTimer:0, filmstripToken:0, playheadDragging:false, rangePlayback:false, cropPreset:'none', cropRect:{x:0,y:0,width:1,height:1}, cropDragging:false, cropDragStart:null, fineTuneStep:'frame'
+        processing:false, job:null, pendingConfirmation:false, trimTouched:false, metadataPending:false, statusKey:'', progressKey:'preparing', filmstripKey:'thumbPreparing', filmstripAbort:null, lastRunSignature:'', filenameTouched:false, toast:null, toastTimer:0, filmstripToken:0, playheadDragging:false, rangePlayback:false, cropPreset:'none', cropRect:{x:0,y:0,width:1,height:1}, cropDragging:false, cropDragStart:null, fineTuneStep:'frame'
       };
       const storageKey = `${APP_CONFIG.slug}:settings`;
       const languageKey = `${APP_CONFIG.slug}:language`;
@@ -3104,7 +3127,19 @@ litigation is filed.</pre></details>
       function syncCompactControls(){ updateCompactVisibility(); updateFineTuneUi(); }
       function selectCustom(name){ setChoice(name,'custom'); const select=$('#'+name+'Select');if(select)select.value='custom'; updateCompactVisibility(); }
       function bindCustomIntegerInput(id,name,min,max,fallback){ const input=$('#'+id),maxDigits=String(max).length; input.addEventListener('input',()=>{const digits=sanitizeIntegerText(input.value,maxDigits); let value=digits; if(value&&Number(value)>max)value=String(max); input.value=value; selectCustom(name); updateRunSummary();updateFineTuneUi(); if(value&&Number(value)>=min)saveSettings();}); input.addEventListener('focus',()=>selectCustom(name)); input.addEventListener('blur',()=>{normalizeIntegerInput(input,min,max,fallback);selectCustom(name);saveSettings();updateRunSummary();updateFineTuneUi();}); input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();input.blur();}}); }
-      function showToast(message) { const toast=$('#toast'); toast.textContent=message; toast.classList.add('show'); clearTimeout(state.toastTimer); state.toastTimer=setTimeout(()=>toast.classList.remove('show'),1800); }
+      function updateToast(){
+        if(state.toast)$('#toast').textContent=t(state.toast.key,state.toast.vars);
+      }
+      function showToast(key,vars){
+        state.toast={key,vars};
+        updateToast();
+        $('#toast').classList.add('show');
+        clearTimeout(state.toastTimer);
+        state.toastTimer=setTimeout(()=>{
+          $('#toast').classList.remove('show');
+          state.toast=null;
+        },1800);
+      }
       function setStatus(message='', error=false) { const el=$('#statusMessage');state.statusKey='';el.title='';el.textContent=message;el.classList.toggle('error',!!error); }
       function statusFor(key,error=false,detail=''){setStatus(t(key),error);state.statusKey=key;$('#statusMessage').title=detail;}
       function progressFor(key){state.progressKey=key;$('#progressLabel').textContent=t(key);}
@@ -3122,6 +3157,7 @@ litigation is filed.</pre></details>
 
       function applyLanguage(){
         document.documentElement.lang=state.language;
+        updateToast();
         $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
         $$('[data-i18n-title]').forEach(el=>el.title=t(el.dataset.i18nTitle));
         $$('[data-i18n-aria-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAriaLabel)));
@@ -3267,21 +3303,75 @@ litigation is filed.</pre></details>
           filmstripFor('thumbReady');
         }catch(error){ if(token!==state.filmstripToken)return; frames.forEach(frame=>frame.classList.remove('is-loading')); filmstripFor('thumbUnavailable'); }
       }
-      function setVideoFile(file){
+      function isVideoFile(file){
+        const type=(file.type||'').toLowerCase();
+        if(type.startsWith('video/'))return true;
+        // Some file providers report only a generic or container MIME type.
+        if(type&&!['application/octet-stream','binary/octet-stream','application/mp4','application/ogg','application/x-matroska','application/x-ms-asf'].includes(type))return false;
+        return /\.(mp4|mov|m4v|webm|mkv|avi|3gp|3g2|mpg|mpeg|ts|mts|m2ts|flv|wmv|asf|ogv)$/i.test(file.name);
+      }
+      async function confirmSourceChange(action){
+        const replacing=action==='replace';
+        state.pendingConfirmation=true;
+        try{
+          return await AppConfirm.ask({
+            title:t(replacing?'replaceTitle':'removeTitle'),
+            message:t(state.output?'discardResult':'removeMessage'),
+            confirmLabel:t(replacing?'replaceConfirm':'clearVideo'),
+            cancelLabel:t('cancel'),
+            tone:'danger'
+          });
+        }finally{
+          state.pendingConfirmation=false;
+        }
+      }
+      async function setVideoFile(file){
         if(!file||state.processing||state.pendingConfirmation)return;
-        if(file.size===0){statusFor('emptyFile',true);showToast(t('emptyFile'));return;} if(/^(image|audio|text)\//i.test(file.type||'')||file.type==='application/pdf'){statusFor('invalidFile',true);showToast(t('invalidFile'));return;} setStatus('');state.trimTouched=false;state.metadataPending=false;state.rangePlayback=false;state.cropDragging=false;
+        if(file.size===0){statusFor('emptyFile',true);showToast('emptyFile');return;}
+        if(!isVideoFile(file)){statusFor('invalidFile',true);showToast('invalidFile');return;}
+        if(state.output&&!await confirmSourceChange('replace'))return;
+        setStatus('');state.trimTouched=false;state.metadataPending=false;state.rangePlayback=false;state.cropDragging=false;
         clearOutput(); clearFilmstrip();
         if(state.inputUrl)URL.revokeObjectURL(state.inputUrl);
         state.file=file; state.inputUrl=URL.createObjectURL(file); state.previewDuration=0; state.previewWidth=0; state.previewHeight=0; state.filenameTouched=false;resetCropRect(selectedValue('crop')||'none');
         const video=$('#videoPreview'),probe=$('#filmstripProbe'); video.pause(); video.src=state.inputUrl; video.load(); $('#videoPlayButton').disabled=true; updatePreviewPlayButton(); probe.src=state.inputUrl; probe.load();
         $('#dropZone').hidden=true; $('#sourceWrap').classList.add('is-visible'); $('#trimBlock').hidden=false; $('#fileName').textContent=file.name; $('#fileSize').textContent=formatBytes(file.size); $('#videoDuration').textContent=t('unknown'); $('#videoResolution').textContent=t('unknown'); $('#previewWarning').classList.remove('is-visible');
         $('#startInput').value='0:00.000'; $('#endInput').value='0:05.000'; $('#startRange').value='0'; $('#endRange').value='5'; $('#startRange').max='5'; $('#endRange').max='5';
-        setDefaultFilename(); setRunEnabled(true); updateCropAvailability(); updateTrimUi(); updateRunSummary(); showToast(t('selected'));
+        setDefaultFilename(); setRunEnabled(true); updateCropAvailability(); updateTrimUi(); updateRunSummary(); showToast('selected');
       }
 
-      function removeVideo(){
-        if(state.processing||state.pendingConfirmation)return;
-        setStatus('');state.trimTouched=false;state.metadataPending=false;clearFilmstrip(); if(state.inputUrl)URL.revokeObjectURL(state.inputUrl); state.inputUrl=''; state.file=null; $('#videoInput').value=''; state.previewDuration=0; state.previewWidth=0; state.previewHeight=0; state.rangePlayback=false; state.cropRect={x:0,y:0,width:1,height:1};renderCropOverlay(); const preview=$('#videoPreview');preview.pause(); for(const id of['videoPreview','filmstripProbe']){const v=$('#'+id);v.removeAttribute('src');v.load();} $('#videoPlayButton').disabled=true; updatePreviewPlayButton(); $('#sourceWrap').classList.remove('is-visible'); $('#dropZone').hidden=false; $('#trimBlock').hidden=true; $('#previewWarning').classList.remove('is-visible'); clearOutput(); setRunEnabled(false); updateCropAvailability(); updateTrimActions(); updateRunSummary(); showToast(t('cleared'));
+      async function removeVideo(){
+        if(!state.file||state.processing||state.pendingConfirmation)return;
+        if(!await confirmSourceChange('remove'))return;
+        setStatus('');
+        state.trimTouched=false;state.metadataPending=false;state.rangePlayback=false;
+        clearFilmstrip();
+        if(state.inputUrl)URL.revokeObjectURL(state.inputUrl);
+        state.inputUrl='';state.file=null;
+        $('#fileName').textContent='—';
+        state.filenameTouched=false;
+        $('#outputFilename').value=$('#outputFilename').defaultValue;
+        state.previewDuration=0;state.previewWidth=0;state.previewHeight=0;
+        resetCropRect();
+        $('#videoPreview').pause();
+        for(const id of ['videoPreview','filmstripProbe']){
+          const video=$('#'+id);
+          video.removeAttribute('src');
+          video.load();
+        }
+        $('#videoPlayButton').disabled=true;
+        updatePreviewPlayButton();
+        $('#sourceWrap').classList.remove('is-visible');
+        $('#dropZone').hidden=false;
+        $('#trimBlock').hidden=true;
+        $('#previewWarning').classList.remove('is-visible');
+        clearOutput();
+        setRunEnabled(false);
+        updateCropAvailability();
+        updateTrimActions();
+        updateRunSummary();
+        $('#chooseVideoButton').focus();
+        showToast('cleared');
       }
 
       function updatePlayhead(){
@@ -3295,7 +3385,7 @@ litigation is filed.</pre></details>
         if(start>max)start=max; if(end>max&&state.previewDuration>0)end=max;
         if(end<=start){ if(source==='start'||start>=max){end=Math.min(max,Math.max(end,Math.min(max,.01)));start=Math.max(0,end-.01);} else end=Math.min(max,start+.01); }
         $('#startInput').value=formatTimelineTime(start); $('#endInput').value=formatTimelineTime(end); $('#startRange').max=String(max); $('#endRange').max=String(max); $('#startRange').value=String(start); $('#endRange').value=String(end);
-        const startPct=max?Math.max(0,Math.min(100,start/max*100)):0,endPct=max?Math.max(0,Math.min(100,end/max*100)):100; $('#timelineSelected').style.left=`${startPct}%`; $('#timelineSelected').style.width=`${Math.max(0,endPct-startPct)}%`; $('#startEdge').style.left=`${startPct}%`; $('#endEdge').style.left=`${endPct}%`; $('#timelineSelection').textContent=`${formatTimelineTime(start)} → ${formatTimelineTime(end)}`; $('#timelineEndLabel').textContent=formatTimelineTime(max,false); $('#trimDuration').textContent=`${Math.max(0,end-start).toFixed(2)} ${t('seconds')}`; updatePlayhead(); updateRunSummary();
+        const startPct=max?Math.max(0,Math.min(100,start/max*100)):0,endPct=max?Math.max(0,Math.min(100,end/max*100)):100; $('#timelineSelected').style.left=`${startPct}%`; $('#timelineSelected').style.width=`${Math.max(0,endPct-startPct)}%`; $('#startEdge').style.left=`${startPct}%`; $('#endEdge').style.left=`${endPct}%`; $('#timelineSelection').textContent=`${formatTimelineTime(start)} → ${formatTimelineTime(end)}`; $('#timelineEndLabel').textContent=formatTimelineTime(max,false); $('#trimDurationValue').textContent=Math.max(0,end-start).toFixed(2); updatePlayhead(); updateRunSummary();
       }
       function updatePreviewDuration(){
         const duration=$('#videoPreview').duration;
@@ -3556,7 +3646,7 @@ litigation is filed.</pre></details>
           let dimensions;try{dimensions=await verifyPreview(candidateUrl,job.controller.signal);}catch(error){if(!job.controller.signal.aborted)statusFor('resultPreviewFailed',true,String(error?.message||error));return;}
           if(job.controller.signal.aborted)return;
           clearOutput();state.outputUrl=candidateUrl;candidateUrl='';state.outputWidth=dimensions.width;state.outputHeight=dimensions.height;state.output=bytes;state.outputMime=format==='gif'?'image/gif':'image/webp';state.outputExt=format;state.outputName=outputName;state.outputMeta={...meta,requestedDuration:end-start,fps:settings.fps,format,loop:settings.loop,crop};state.lastRunSignature=signature;
-          syncFilenameExtension(format);showResult();statusFor('complete');showToast(t('outputReady',{format:format.toUpperCase()}));
+          syncFilenameExtension(format);showResult();statusFor('complete');showToast('outputReady',{format:format.toUpperCase()});
         }catch(error){if(!job.controller.signal.aborted){console.error(error);statusFor('conversionFailed',true,String(error?.message||error));}}
         finally{if(candidateUrl)URL.revokeObjectURL(candidateUrl);job.runner?.dispose();if(job.controller.signal.aborted)statusFor('cancelledRun');state.job=null;setProcessing(false);if(state.metadataPending){state.metadataPending=false;if(!state.trimTouched&&state.previewDuration>0){$('#startInput').value=formatTimelineTime(0);$('#endInput').value=formatTimelineTime(Math.min(5,state.previewDuration));}updateTrimUi();resetCropRect(selectedValue('crop')||'none');updateCropAvailability();}if((resumeFilmstrip||state.filmstripKey==='thumbPreparing')&&state.previewDuration&&$('#filmstripProbe').readyState>=1)buildFilmstrip();}
       }
@@ -3570,23 +3660,49 @@ litigation is filed.</pre></details>
         const img=$('#resultPreview'); img.onload=()=>{state.outputWidth=img.naturalWidth;state.outputHeight=img.naturalHeight;updateResultLabels();}; img.onerror=()=>{statusFor('resultPreviewFailed',true);};img.src=state.outputUrl; img.alt=state.outputExt.toUpperCase();
         $('#resultSection').classList.add('is-visible'); $('#mobileSaveButton').disabled=false; updateResultLabels(); const shareSupported=typeof navigator.share==='function'&&typeof File==='function'; $('#shareButton').hidden=!shareSupported;
         if(!state.filenameTouched)setDefaultFilename();
-        requestAnimationFrame(()=>$('#resultSection').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
+        requestAnimationFrame(()=>$('#resultSection').scrollIntoView({block:'start'}));
       }
 
       function updateResultLabels(){
-        if(!state.output)return; const meta=state.outputMeta||{duration:0,fps:15}; $('#resultSize').textContent=formatBytes(state.output.length); $('#resultFormat').textContent=meta.duration===null?`${state.outputExt.toUpperCase()} · ${t('staticImage')}`:`Animated ${state.outputExt.toUpperCase()}`; $('#outputDimensions').textContent=state.outputWidth?`${state.outputWidth} × ${state.outputHeight}`:'—'; $('#outputDuration').textContent=meta.duration===null?t('staticImage'):`${Number(meta.duration||0).toFixed(2)} ${t('seconds')}`; $('#outputFps').textContent=String(meta.fps||15);$('#outputFrames').textContent=Number.isFinite(meta.frameCount)?String(meta.frameCount):'—'; $('#resultFilename').textContent=state.outputName||normalizedFilename(state.outputExt);
+        if(!state.output)return;
+        const meta=state.outputMeta||{duration:0,fps:15};
+        const format=state.outputExt==='webp'?'WebP':'GIF';
+        $('#resultSize').textContent=formatBytes(state.output.length);
+        $('#resultFormat').textContent=meta.duration===null?`${format} · ${t('staticImage')}`:t('animatedFormat',{format});
+        $('#outputDimensions').textContent=state.outputWidth?`${state.outputWidth} × ${state.outputHeight}`:'—';
+        $('#outputDuration').textContent=meta.duration===null?t('staticImage'):`${Number(meta.duration||0).toFixed(2)} ${t('seconds')}`;
+        $('#outputFps').textContent=String(meta.fps||15);
+        $('#outputFrames').textContent=Number.isFinite(meta.frameCount)?String(meta.frameCount):'—';
+        $('#resultFilename').textContent=state.outputName||normalizedFilename(state.outputExt);
       }
 
       function normalizedFilename(ext=state.format){ let name=($('#outputFilename').value||'').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim(); if(state.filenameTouched)name=name.replace(/(?:\.(?:gif|webp))+$/i,'').trim(); if(!name)name='animation'; return `${name}.${ext}`; }
-      function saveOutput(){ if(!state.output||!state.outputUrl)return; const a=document.createElement('a'); a.href=state.outputUrl; a.download=state.outputName||normalizedFilename(state.outputExt); document.body.appendChild(a); a.click(); a.remove(); showToast(t('saved')); }
-      async function shareOutput(){ if(!state.output)return; try{const file=new File([state.output],state.outputName||normalizedFilename(state.outputExt),{type:state.outputMime}); if(navigator.canShare&& !navigator.canShare({files:[file]}))throw new Error('File sharing is not supported.'); await navigator.share({files:[file]});}catch(error){if(error?.name!=='AbortError')showToast(t('shareFailed'));} }
+      function saveOutput(){ if(!state.output||!state.outputUrl)return; const a=document.createElement('a'); a.href=state.outputUrl; a.download=state.outputName||normalizedFilename(state.outputExt); document.body.appendChild(a); a.click(); a.remove(); showToast('saved'); }
+      async function shareOutput(){ if(!state.output)return; try{const file=new File([state.output],state.outputName||normalizedFilename(state.outputExt),{type:state.outputMime}); if(navigator.canShare&& !navigator.canShare({files:[file]}))throw new Error('File sharing is not supported.'); await navigator.share({files:[file]});}catch(error){if(error?.name!=='AbortError')showToast('shareFailed');} }
 
       function bindEvents(){
         $('#languageButton').addEventListener('click',()=>{state.language=state.language==='ja'?'en':'ja';writeStorage(languageKey,state.language);applyLanguage();});
         const help=$('#helpDialog'); $('#helpButton').addEventListener('click',()=>help.showModal()); $('#closeHelpButton').addEventListener('click',()=>help.close()); help.addEventListener('click',e=>{const r=help.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)help.close();});
         $('#chooseVideoButton').addEventListener('click',()=>$('#videoInput').click());
-      $('#videoInput').addEventListener('change',e=>setVideoFile(e.target.files?.[0]));$('#fileFallbackButton').addEventListener('click',()=>$('#fileFallbackInput').click());$('#replaceFallbackButton').addEventListener('click',()=>$('#fileFallbackInput').click());$('#fileFallbackInput').addEventListener('change',e=>{const file=e.target.files?.[0];e.target.value='';setVideoFile(file)}); $('#replaceButton').addEventListener('click',()=>{$('#videoInput').value='';$('#videoInput').click();}); $('#clearVideoButton').addEventListener('click',removeVideo);
-        const drop=$('#dropZone'); ['dragenter','dragover'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add('is-dragging');})); ['dragleave','drop'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.remove('is-dragging');})); drop.addEventListener('drop',e=>{const file=Array.from(e.dataTransfer?.files||[]).find(item=>item.type.startsWith('video/')||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(item.name));if(file)setVideoFile(file);else{statusFor('invalidFile',true);showToast(t('invalidFile'));}});
+        $('#replaceButton').addEventListener('click',()=>$('#videoInput').click());
+        $('#fileFallbackButton').addEventListener('click',()=>$('#fileFallbackInput').click());
+        $('#replaceFallbackButton').addEventListener('click',()=>$('#fileFallbackInput').click());
+        for(const input of $$('#videoInput,#fileFallbackInput')){
+          input.addEventListener('change',()=>{
+            const file=input.files?.[0];
+            input.value=''; // Allow the same file to be picked again after cancellation.
+            setVideoFile(file);
+          });
+        }
+        $('#clearVideoButton').addEventListener('click',removeVideo);
+        const drop=$('#dropZone');
+        ['dragenter','dragover'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add('is-dragging');}));
+        ['dragleave','drop'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.remove('is-dragging');}));
+        drop.addEventListener('drop',e=>{
+          const file=Array.from(e.dataTransfer?.files||[]).find(isVideoFile);
+          if(file)setVideoFile(file);
+          else{statusFor('invalidFile',true);showToast('invalidFile');}
+        });
         const video=$('#videoPreview'); $('#videoPlayButton').addEventListener('click',togglePreviewPlayback); video.addEventListener('click',togglePreviewPlayback); video.addEventListener('loadedmetadata',()=>{if(!state.file)return;updatePreviewDuration(); state.previewWidth=video.videoWidth||0; state.previewHeight=video.videoHeight||0; $('#videoResolution').textContent=state.previewWidth?`${state.previewWidth} × ${state.previewHeight}`:t('unknown'); if(!state.processing){if(!state.trimTouched){const end=state.previewDuration?Math.min(state.previewDuration,5):5; $('#startInput').value=formatTimelineTime(0);$('#endInput').value=formatTimelineTime(end);}updateTrimUi();resetCropRect(selectedValue('crop')||'none');updateCropAvailability();buildFilmstrip();}else{state.metadataPending=true;updateTrimActions();}}); video.addEventListener('error',()=>{if(!state.file)return;clearFilmstrip();$('#previewWarning').classList.add('is-visible');filmstripFor('thumbUnavailable');$('#videoPlayButton').disabled=true;updatePreviewPlayButton();}); video.addEventListener('loadeddata',()=>{if(!state.file)return;$('#previewWarning').classList.remove('is-visible');$('#videoPlayButton').disabled=false;updatePreviewPlayButton();}); video.addEventListener('play',updatePreviewPlayButton); video.addEventListener('pause',updatePreviewPlayButton); video.addEventListener('ended',updatePreviewPlayButton); video.addEventListener('timeupdate',()=>{if(state.rangePlayback){const end=getRange().end;if(Number(video.currentTime)>=end-.012){state.rangePlayback=false;video.pause();try{video.currentTime=Math.min(video.duration,end);}catch{}}}updatePlayhead();}); video.addEventListener('seeked',updatePlayhead); video.addEventListener('durationchange',()=>{updatePreviewDuration();updatePlayhead();});
         $('#startRange').addEventListener('input',e=>{if(state.processing)return;$('#startInput').value=formatTimelineTime(Number(e.target.value));updateTrimUi('start');seekPreview(Number(e.target.value));}); $('#endRange').addEventListener('input',e=>{if(state.processing)return;$('#endInput').value=formatTimelineTime(Number(e.target.value));updateTrimUi('end');seekPreview(Number(e.target.value));}); $('#startInput').addEventListener('change',()=>{if(state.processing)return;updateTrimUi('start');seekPreview(getRange().start);}); $('#endInput').addEventListener('change',()=>{if(state.processing)return;updateTrimUi('end');seekPreview(getRange().end);});
         $('#setStartHere').addEventListener('click',()=>{if(state.processing)return;if(Number.isFinite(video.currentTime)){$('#startInput').value=formatTimelineTime(video.currentTime);updateTrimUi('start');}}); $('#setEndHere').addEventListener('click',()=>{if(state.processing)return;if(Number.isFinite(video.currentTime)){$('#endInput').value=formatTimelineTime(video.currentTime);updateTrimUi('end');}}); $('#useFullVideo').addEventListener('click',useFullVideo); $('#playSelection').addEventListener('click',playSelectedRange); $('#jumpStart').addEventListener('click',()=>seekPreview(getRange().start)); $('#jumpEnd').addEventListener('click',()=>seekPreview(getRange().end));
@@ -3601,8 +3717,14 @@ litigation is filed.</pre></details>
         $('#widthSelect').addEventListener('change',e=>{setChoice('width',e.target.value);updateCompactVisibility();saveSettings();updateRunSummary();if(e.target.value==='custom')requestAnimationFrame(()=>$('#customWidth').focus());});
         $('#fpsSelect').addEventListener('change',e=>{setChoice('fps',e.target.value);updateCompactVisibility();saveSettings();updateRunSummary();updateFineTuneUi();if(e.target.value==='custom')requestAnimationFrame(()=>$('#customFps').focus());});
         bindCustomIntegerInput('customWidth','width',WIDTH_MIN,WIDTH_MAX,480); bindCustomIntegerInput('customFps','fps',FPS_MIN,FPS_MAX,15); $$('input[name="quality"]').forEach(el=>el.addEventListener('change',()=>{applyPreset();saveSettings();updateRunSummary();})); ['gifColors','gifDither','webpQuality','webpCompression','webpLossless'].forEach(id=>$('#'+id).addEventListener('change',()=>{saveSettings();updateRunSummary();}));
-        $('#cancelRunButton').addEventListener('click',cancelConversion);$('#runButton').addEventListener('click',createAnimation); $('#saveButton').addEventListener('click',saveOutput); $('#shareButton').addEventListener('click',shareOutput); $('#makeAnotherButton').addEventListener('click',()=>$('#settingsSection').scrollIntoView({behavior:'smooth',block:'start'})); $('#outputFilename').addEventListener('input',()=>{state.filenameTouched=true;if(state.output&&state.outputExt===state.format){state.outputName=normalizedFilename(state.outputExt);$('#resultFilename').textContent=state.outputName;}}); $('#outputFilename').addEventListener('blur',()=>{syncFilenameExtension(state.format);if(state.output&&state.outputExt===state.format){state.outputName=normalizedFilename(state.outputExt);$('#resultFilename').textContent=state.outputName;}});
-        $('#mobileBar').addEventListener('click',e=>{const button=e.target.closest('.mobile-item');if(!button||button.disabled)return; if(button.dataset.target){document.getElementById(button.dataset.target)?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$$('.mobile-item').forEach(item=>item.classList.toggle('is-active',item===button));} if(button.dataset.action==='run'){$('#createSection').scrollIntoView({behavior:'auto',block:'start'});createAnimation();}if(button.dataset.action==='save')saveOutput();});
+        $('#cancelRunButton').addEventListener('click',cancelConversion);
+        $('#runButton').addEventListener('click',createAnimation);
+        $('#saveButton').addEventListener('click',saveOutput);
+        $('#shareButton').addEventListener('click',shareOutput);
+        // Leave scrolling behavior to the prefers-reduced-motion rules on html.
+        $('#makeAnotherButton').addEventListener('click',()=>$('#settingsSection').scrollIntoView({block:'start'}));
+        $('#outputFilename').addEventListener('input',()=>{state.filenameTouched=true;if(state.output&&state.outputExt===state.format){state.outputName=normalizedFilename(state.outputExt);$('#resultFilename').textContent=state.outputName;}}); $('#outputFilename').addEventListener('blur',()=>{syncFilenameExtension(state.format);if(state.output&&state.outputExt===state.format){state.outputName=normalizedFilename(state.outputExt);$('#resultFilename').textContent=state.outputName;}});
+        $('#mobileBar').addEventListener('click',e=>{const button=e.target.closest('.mobile-item');if(!button||button.disabled)return; if(button.dataset.target){document.getElementById(button.dataset.target)?.scrollIntoView({block:'start'});$$('.mobile-item').forEach(item=>item.classList.toggle('is-active',item===button));} if(button.dataset.action==='run'){$('#createSection').scrollIntoView({block:'start'});createAnimation();}if(button.dataset.action==='save')saveOutput();});
       }
 
       function init(){

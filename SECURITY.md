@@ -30,6 +30,8 @@ A generated HTML file is executable code. Distribute it through a trusted channe
 
 ## Input files
 
+Both pickers and drag-and-drop check the file size and reported type before changing the selected video. The mobile Files picker stays unrestricted to support devices that route video requests to a gallery. A known video extension can identify a candidate when the device reports no type or a generic container type. These checks prevent common selection mistakes. The media contents still require decoding and must be treated as untrusted.
+
 Applications created from this template may parse untrusted local files. Implementations should:
 
 - Validate type, size, and structure before expensive processing.

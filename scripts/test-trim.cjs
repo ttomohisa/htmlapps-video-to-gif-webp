@@ -120,8 +120,13 @@ for(const duration of [0,-1,NaN,Infinity]) test(`full-range shortcut is disabled
   const h=makeHarness();h.app.state.previewDuration=duration;selectRange(h,1,4);
   const button=h.byId.get('useFullVideo');assert.ok(button);assert.equal(button.disabled,true);button.dispatch('click');assert.deepEqual(range(h),{start:1,end:4});
 });
-test('source removal/replacement updates availability and keeps five-second default',()=>{
-  const h=makeHarness();h.app.removeVideo();const button=h.byId.get('useFullVideo');assert.ok(button);assert.equal(button.disabled,true);
+test('source removal/replacement updates availability and keeps five-second default',async()=>{
+  const h=makeHarness();
+  const removal=h.app.removeVideo();
+  assert.equal(h.byId.get('appConfirmDialog').open,true);
+  h.byId.get('appConfirmOk').click();
+  await removal;
+  const button=h.byId.get('useFullVideo');assert.ok(button);assert.equal(button.disabled,true);
   const before=range(h);button.dispatch('click');assert.deepEqual(range(h),before);
   h.app.setVideoFile({name:'replacement.mp4',size:10,lastModified:1});assert.equal(button.disabled,true);assert.deepEqual(range(h),{start:0,end:5});
   metadata(h,12);assert.equal(button.disabled,false);assert.deepEqual(range(h),{start:0,end:5});button.click();assert.deepEqual(range(h),{start:0,end:12});
@@ -133,6 +138,102 @@ test('language switching localizes shortcut/help without changing selected range
   h.byId.get('languageButton').click();assert.equal(button.textContent,'動画全体を選択');assert.match(h.byId.get('helpDialog') ? h.nodes.find(n=>n.dataset.i18n==='helpStep1').textContent : '',/動画全体/);
   assert.deepEqual(range(h),{start:2,end:8});assert.equal(JSON.stringify(h.app.settingsObject()),before);
   h.byId.get('languageButton').click();assert.equal(button.textContent,'Use full video');
+});
+
+for (const format of ['gif', 'webp']) test(`${format}: switching languages keeps the locked duration and translates live messages`, async () => {
+  const h = makeHarness(format);
+  const changeLanguage = () => h.byId.get('languageButton').click();
+  const toast = h.byId.get('toast');
+  h.app.setVideoFile({name:'clip.webm', size:100, type:'video/webm'});
+  metadata(h, 10);
+  selectRange(h, 1.25, 5.5);
+  const unit = h.nodes.find(node => node.dataset.i18n === 'seconds');
+  const done = h.app.createAnimation();
+  changeLanguage();
+  assert.equal(toast.textContent, '動画を読み込みました');
+  assert.equal(unit.textContent, '秒');
+  assert.equal(h.byId.get('trimDurationValue').textContent, '4.25');
+  assert.equal(h.byId.get('startInput').disabled, true);
+  h.coreGate.resolve(h.runner);
+  await tick();
+  changeLanguage();
+  assert.equal(unit.textContent, 'sec');
+  assert.equal(toast.textContent, 'Video loaded');
+  assert.deepEqual(range(h), {start:1.25, end:5.5});
+  await finish(h, done);
+  assertJob(h, 1.25, 5.5);
+  assert.equal(unit.textContent, 'sec');
+  changeLanguage();
+  assert.equal(toast.textContent, format.toUpperCase() + 'を作成しました');
+});
+
+test('preview, fine-tuning, navigation, confirmation and lossless names follow the UI language', () => {
+  const h = makeHarness();
+  for (const ja of [false, true, false]) {
+    assert.equal(h.byId.get('videoPreview')['aria-label'], ja ? '動画プレビュー' : 'Video preview');
+    assert.equal(h.nodes.find(n => n.classes.has('fine-step-segment'))['aria-label'], ja ? '微調整幅' : 'Fine-tune step');
+    assert.equal(h.byId.get('mobileBar')['aria-label'], ja ? 'モバイル操作' : 'Mobile actions');
+    assert.equal(h.byId.get('appConfirmClose')['aria-label'], ja ? '閉じる' : 'Close');
+    assert.match(h.nodes.find(n => n.dataset.i18n === 'losslessWebp').textContent, ja ? /ロスレス/ : /Lossless WebP/);
+    h.byId.get('languageButton').click();
+  }
+});
+
+for (const action of ['removal', 'replacement']) test(`source ${action} waits for confirmation before discarding a downloadable result`, async () => {
+  const h = makeHarness();
+  selectRange(h, 1, 4);
+  await finish(h, h.app.createAnimation());
+  const {file, output, outputUrl, lastRunSignature} = h.app.state;
+  const replacement = {name:'new.MOV', size:42, type:''};
+  const change = () => action === 'removal' ? h.app.removeVideo() : h.app.setVideoFile(replacement);
+  const pending = change();
+  assert.equal(h.byId.get('appConfirmDialog').open, true);
+  assert.equal(h.byId.get('appConfirmOk').classes.has('danger'), true);
+  assert.match(h.byId.get('appConfirmMessage').textContent, /result/i);
+  await h.app.createAnimation();
+  await h.app.setVideoFile({name:'other.mp4', size:100});
+  await h.app.removeVideo();
+  assert.equal(h.captured.length, 1);
+  assert.equal(h.app.state.file, file);
+  h.byId.get('appConfirmCancel').click();
+  await pending;
+  assert.equal(h.app.state.pendingConfirmation, false);
+  assert.equal(h.app.state.file, file);
+  assert.deepEqual(range(h), {start:1, end:4});
+  assert.equal(h.app.state.output, output);
+  assert.equal(h.app.state.outputUrl, outputUrl);
+  assert.equal(h.app.state.lastRunSignature, lastRunSignature);
+  assert.equal(h.byId.get('mobileSaveButton').disabled, false);
+  h.byId.get('languageButton').click();
+  const accepted = change();
+  assert.match(h.byId.get('appConfirmMessage').textContent, /結果/);
+  h.byId.get('appConfirmOk').click();
+  await accepted;
+  assert.equal(h.app.state.file, action === 'removal' ? null : replacement);
+  assert.equal(h.app.state.output, null);
+  assert.equal(h.app.state.outputUrl, '');
+  assert.equal(h.byId.get('mobileSaveButton').disabled, true);
+});
+
+test('the unfiltered Files picker rejects non-videos before prompting and accepts untyped video files', async () => {
+  const h = makeHarness();
+  await finish(h, h.app.createAnimation());
+  const {file, output} = h.app.state;
+  const picker = h.byId.get('fileFallbackInput');
+  for (const [name, type] of [['notes.txt',''], ['data.bin','application/octet-stream'], ['image.mp4','image/png'], ['empty.mp4','video/mp4']]) {
+    picker.files = [{name, type, size:name === 'empty.mp4' ? 0 : 42}];
+    picker.dispatch('change');
+    assert.equal(h.app.state.file, file);
+    assert.equal(h.app.state.output, output);
+    assert.equal(h.app.state.pendingConfirmation, false);
+    assert.match(h.byId.get('statusMessage').textContent, /video file|empty/);
+  }
+  picker.files = [{name:'camera.MKV', type:'', size:42}];
+  picker.dispatch('change');
+  assert.equal(h.byId.get('appConfirmDialog').open, true);
+  h.byId.get('appConfirmOk').click();
+  await tick();
+  assert.equal(h.app.state.file.name, 'camera.MKV');
 });
 
 const mutations={

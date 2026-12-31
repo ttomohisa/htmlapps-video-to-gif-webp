@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.8
+
+- Switch languages during conversion without leaving the duration unit or a visible notification in the previous language.
+- Ask before removing a video or replacing one that has a result. Cancelling keeps the result available to save. Removing returns focus to **Choose video**.
+- Check video selections from both pickers and drag-and-drop before discarding the current source. Phones can still use **Choose from files** to bypass the gallery.
+- Localize preview and control labels and respect reduced motion when returning to settings.
+- Run Help copy and mobile layout tests in the repository check. Validate pull requests that change only tests or the app specification.
+
 ## v1.0.7
 
 - The app name stays available as the main heading while you work.
@@ -7,9 +15,6 @@
 ## v1.0.6
 
 - Move the playhead handle clear of both trim handles. Add Home and End seeking and a keyboard-accessible video picker.
-
-## Unreleased
-
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 - Embed the license texts and notices from the pinned FFmpeg distribution alongside the existing source information.
