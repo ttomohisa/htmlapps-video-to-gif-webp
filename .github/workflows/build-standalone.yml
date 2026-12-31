@@ -8,6 +8,8 @@ on:
     paths:
       - "src/**"
       - "scripts/**"
+      - "tests/**"
+      - "APP_SPEC.md"
       - "app.config.json"
       - "dependencies.json"
       - "ffmpeg.config.json"
