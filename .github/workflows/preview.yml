@@ -37,10 +37,7 @@ jobs:
         }
     - name: Build and verify standalone HTML
       shell: pwsh
-      run: |
-        ./scripts/check-repository.ps1
-        node --test tests/mobile-layout.test.cjs
-        if ($LASTEXITCODE -ne 0) { throw "Mobile layout source regression failed." }
+      run: ./scripts/check-repository.ps1
     - name: Verify phone layout in Chromium
       shell: pwsh
       run: |

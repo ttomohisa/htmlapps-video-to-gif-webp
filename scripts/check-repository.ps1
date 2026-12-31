@@ -105,7 +105,7 @@ try {
 
 $ffmpegConfigPath = Join-Path $Root "ffmpeg.config.json"
 $ffmpegConfig = Get-Content -Raw -Encoding UTF8 $ffmpegConfigPath | ConvertFrom-Json
-if ([string]$ffmpegConfig.version -ne "1.10.1") { throw "ffmpeg.config.json must pin FFmpeg WASM Builder v1.10.1 for app v1.0.3." }
+if ([string]$ffmpegConfig.version -ne "1.10.1") { throw "ffmpeg.config.json must pin FFmpeg WASM Builder v1.10.1." }
 $profileIds = @($ffmpegConfig.profiles | ForEach-Object { [string]$_.id })
 foreach ($requiredProfile in @("video-to-gif", "video-to-webp")) {
   if ($profileIds -notcontains $requiredProfile) { throw "ffmpeg.config.json is missing required profile: $requiredProfile" }
@@ -114,6 +114,8 @@ foreach ($requiredProfile in @("video-to-gif", "video-to-webp")) {
 $templatePath = Join-Path $Root "src\index.template.html"
 $templateText = Get-Content -Raw -Encoding UTF8 $templatePath
 foreach ($token in @(
+  "<!-- APP:BEGIN -->",
+  "<!-- APP:END -->",
   "__FFMPEG_GIF_JS_GZIP_BASE64__",
   "__FFMPEG_GIF_WASM_GZIP_BASE64__",
   "__FFMPEG_WEBP_JS_GZIP_BASE64__",
@@ -168,6 +170,10 @@ $buildArguments = @{}
 if ($ForceDownload) { $buildArguments.ForceDownload = $true }
 if (-not [string]::IsNullOrWhiteSpace($LocalFfmpegDist)) { $buildArguments.LocalFfmpegDist = $LocalFfmpegDist }
 & (Join-Path $Root "build-standalone.ps1") @buildArguments
+
+# Help copy checks both the template and the freshly generated catalog HTML.
+& node --test (Join-Path $Root "tests\help-copy.test.cjs") (Join-Path $Root "tests\mobile-layout.test.cjs")
+if ($LASTEXITCODE -ne 0) { throw "Help copy or mobile layout regression tests failed." }
 
 & node (Join-Path $Root "scripts\test-artifacts.cjs")
 if ($LASTEXITCODE -ne 0) { throw "Artifact regression tests failed." }

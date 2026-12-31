@@ -18,9 +18,9 @@ GitHub Pages delivers the initial HTML. After it loads, video trimming, decoding
 
 ### UI
 
-![English v1.0.5 interface showing the selected Big Buck Bunny clip and its WebP preview](assets/screenshot-en.png)
+![English v1.0.8 interface showing the selected Big Buck Bunny clip and its WebP preview](assets/screenshot-en.png)
 
-In v1.0.5, we converted seconds 18–23 of **Big Buck Bunny** into a 480 × 270 animated WebP at 15 fps.
+In v1.0.8, we converted seconds 18–23 of **Big Buck Bunny** into a 480 × 270 animated WebP at 15 fps.
 
 **Big Buck Bunny attribution:** © 2008 Blender Foundation / www.bigbuckbunny.org — licensed under [Creative Commons Attribution 3.0 Unported (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/).
 
@@ -76,7 +76,7 @@ Python, Node.js, and a local web server are not required. The build uses Windows
 
 ## Usage
 
-1. Choose or drop a video.
+1. Choose or drop a video. If your phone's gallery doesn't show the video, try **Choose from files**.
 2. Use the thumbnail timeline to set the start and end of the animation, or choose **Use full video** to select the whole clip and pause at its beginning.
 3. Drag the white playhead to seek, or click/tap the video preview to play and pause.
 4. Use **Play selected range** to review exactly what will be converted.
@@ -84,6 +84,8 @@ Python, Node.js, and a local web server are not required. The build uses Windows
 6. Choose GIF or WebP, quality, width, FPS, crop, and looping.
 7. Enter the output filename and press **Create**.
 8. Review the result, then save or share it.
+
+**Remove** asks for confirmation and returns focus to **Choose video** when you confirm. Choosing another video also asks for confirmation if you have a result. Cancel to keep the current video, trim and result, then save the result before switching. Your original file stays on your device.
 
 The initial selection stays at the first five seconds (or the whole clip if shorter). **Use full video** is available only when the duration is known. Trim controls are locked while the FFmpeg core loads and conversion runs, then restored on success or failure. Long whole-video conversions still show the heavy-job confirmation.
 
@@ -180,7 +182,8 @@ The verification/build pipeline checks, among other things:
 - Source video is passed through WORKERFS
 - Source preview does not expose native seek controls
 - Both standard and self-extracting HTML variants are generated and verified
-- Full-range selection, bilingual copy, conversion-range stability, cancellation, and error recovery in synthetic DOM/runner tests
+- Full-range selection, language switching during conversion, source removal and replacement, cancellation and error recovery in synthetic DOM/runner tests
+- Help text in the source and generated HTML, plus mobile layout rules
 - Catalog/readable/restored payload equality and embedded asset hashes
 
 ## Privacy and runtime network protection

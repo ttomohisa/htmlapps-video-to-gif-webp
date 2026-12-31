@@ -4,7 +4,7 @@
 
 - **Name:** Video to GIF / WebP / 動画をGIF / WebPに変換
 - **Repository:** `ttomohisa/htmlapps-video-to-gif-webp`
-- **Version:** `1.0.5`
+- **Version:** `1.0.8`
 - **Purpose:** Convert a chosen range of a local video into an animated GIF or animated WebP without uploading the source file.
 - **Primary users:** Smartphone and desktop users who need a short animation for chat, documentation, social posts, issue reports, or web pages.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
@@ -22,7 +22,7 @@
 
 ## 3. Functional requirements
 
-- Accept local video files via file picker and drag/drop.
+- Accept local video files via file picker and drag/drop. Keep the phone's **Choose from files** picker unrestricted so it can bypass the media gallery. Check the selection before changing the source, using known video extensions when the device omits the media type.
 - Never upload the input or output.
 - Use `video-to-gif` and `video-to-webp` from FFmpeg WASM Builder v1.10.1.
 - Vendor/embed release assets at build time. Do not fetch FFmpeg assets during app runtime.
@@ -40,6 +40,7 @@
 - Light-only UI.
 - Provide help as “使い方と注意事項” from the upper-right `?` button.
 - Use an in-app confirmation for unusually heavy settings and for repeating an identical conversion when a result already exists.
+- Confirm **Remove** and any source replacement that would discard a result. Cancelling keeps the current source, trim and downloadable result. After removal, focus **Choose video**.
 
 - Default the filename to the source stem and show a fixed format suffix. Normalize explicitly typed GIF/WebP suffixes.
 - Release assets include `video-to-gif-webp.html`, `video-to-gif-webp.self-extract.html`, both manifests, LICENSE, third-party notices, and a ZIP of the pinned upstream profile license texts and source links.
@@ -57,7 +58,7 @@
 - Mobile-first from 320px upward.
 - Main controls fit at 360px without horizontal scrolling.
 - Video, settings, create, and save are reachable from the reusable smartphone bottom bar.
-- Visible focus states and proper accessible names.
+- Visible focus states and localized accessible names for the video preview, trim controls, mobile actions and dialog controls. Respect reduced motion when scrolling back to settings.
 - Status/progress uses an `aria-live` region.
 - If the browser cannot preview a codec, explain that conversion may still work and allow numeric trim input.
 - Warn rather than silently blocking long/high-resolution/high-FPS conversions.
@@ -90,10 +91,12 @@ Current stable Chromium, Firefox, and Safari on desktop and mobile. Direct `file
 - GIF output preserves the final frame duration at the requested FPS, quantized to centiseconds. Verify 10/15/30 FPS, a trimmed range, single-frame output, and loop ON/OFF; WebP timing must remain unchanged.
 - The canonical check executes real WASM from both emitted HTML variants using synthetic fixtures and the app argument builder; this Node/MEMFS check supplements browser/WORKERFS validation.
 - Japanese and English copy fit on a 360px-wide screen.
+- Switching languages during core loading or encoding immediately updates the trim duration unit and visible notifications without changing the selected range or conversion. The unit stays correct after completion.
+- Dismissing the removal dialog with Cancel, Close, Escape or the backdrop preserves the video and result. Confirming clears both and disables Save. Invalid input never replaces the current source.
 - Full-video selection is idempotent, preserves format/quality/crop/loop preferences, and updates availability on source replacement/removal, metadata arrival, and duration changes without resetting a manual selection. Unknown-duration sources still allow manual trim input.
 - Nudge, Use current, sliders, numeric edits and late metadata cannot change a processing job’s selected range; GIF and WebP arguments and signature agree with the captured requested range; result duration is read from the encoded file.
 - Whole-video jobs retain the existing heavy-job confirmation; cancelling a confirmation does not start the encoder; cancelling an active job stops it and preserves an existing result.
-- The canonical repository check runs the synthetic Node trim regressions and builds both variants. Default builds also synchronize `video-to-gif-webp.html`; custom `-OutputPath` builds leave it unchanged.
+- The canonical repository check runs the synthetic Node trim, Help copy and mobile layout regressions and builds both variants. Default builds also synchronize `video-to-gif-webp.html`. Custom `-OutputPath` builds leave it unchanged.
 
 ## 9. Non-goals
 
